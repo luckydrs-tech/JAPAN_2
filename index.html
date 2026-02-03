@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>일본어 단어 맞추기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --purple-50: #f5f3ff;
+      --purple-100: #ede9fe;
+      --purple-200: #ddd6fe;
+      --purple-300: #c4b5fd;
+      --purple-400: #a78bfa;
+      --purple-500: #8b5cf6;
+      --purple-600: #7c3aed;
+      --purple-700: #6d28d9;
+      --purple-800: #5b21b6;
+      --purple-900: #4c1d95;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--purple-50) 0%, var(--purple-200) 50%, var(--purple-400) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(124, 58, 237, 0.25);
+      padding: 2.5rem;
+      max-width: 420px;
+      width: 100%;
+    }
+
+    h1 {
+      color: var(--purple-800);
+      font-size: 1.5rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .main-screen-image {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 1.25rem;
+      border: 2px solid var(--purple-200);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--purple-200);
+      border-radius: 3px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple-500), var(--purple-600));
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .question-num {
+      color: var(--purple-600);
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .word-display {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--purple-800);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      min-height: 2.5rem;
+    }
+
+    .hint {
+      color: var(--purple-600);
+      font-size: 0.9rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      font-size: 1rem;
+      border: 2px solid var(--purple-200);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .answer-input:focus {
+      border-color: var(--purple-500);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    .answer-input::placeholder {
+      color: var(--purple-300);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s, box-shadow 0.2s;
+      margin-top: 1rem;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+      color: white;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 12px;
+      font-weight: 500;
+      text-align: center;
+      display: none;
+    }
+
+    .feedback.correct {
+      background: var(--purple-100);
+      color: var(--purple-800);
+      border: 1px solid var(--purple-300);
+    }
+
+    .feedback.wrong {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .result-screen {
+      text-align: center;
+      display: none;
+    }
+
+    .result-screen h2 {
+      color: var(--purple-800);
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-screen .score {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--purple-600);
+      margin: 1rem 0;
+    }
+
+    .result-screen .message {
+      color: var(--purple-700);
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-restart {
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-restart:hover {
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+    }
+
+    .user-info {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--purple-200);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--purple-700);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      border: 2px solid var(--purple-200);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .form-input:focus {
+      border-color: var(--purple-500);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    .form-input::placeholder {
+      color: var(--purple-300);
+    }
+
+    .btn-submit {
+      margin-top: 1rem;
+      background: linear-gradient(135deg, var(--purple-500), var(--purple-600));
+      color: white;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+    }
+
+    .btn-submit:hover {
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .submit-feedback {
+      margin-top: 0.75rem;
+      padding: 0.75rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      text-align: center;
+      display: none;
+    }
+
+    .submit-feedback.success {
+      display: block;
+      background: var(--purple-100);
+      color: var(--purple-800);
+      border: 1px solid var(--purple-300);
+    }
+
+    .submit-feedback.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .user-info-summary {
+      font-size: 0.9rem;
+      color: var(--purple-700);
+      text-align: left;
+      background: var(--purple-50);
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+
+    .user-info-summary strong {
+      color: var(--purple-800);
+    }
+
+    /* 빨간 테마 (이전 문제 틀렸을 때) */
+    body.theme-wrong {
+      background: linear-gradient(135deg, #fef2f2 0%, #fecaca 50%, #f87171 100%);
+    }
+
+    body.theme-wrong .container {
+      box-shadow: 0 25px 50px -12px rgba(185, 28, 28, 0.2);
+    }
+
+    body.theme-wrong h1,
+    body.theme-wrong .word-display { color: #991b1b; }
+    body.theme-wrong .question-num,
+    body.theme-wrong .hint,
+    body.theme-wrong .form-label { color: #b91c1c; }
+    body.theme-wrong .progress-bar { background: #fecaca; }
+    body.theme-wrong .progress-fill { background: linear-gradient(90deg, #ef4444, #dc2626); }
+    body.theme-wrong .answer-input,
+    body.theme-wrong .form-input {
+      border-color: #fecaca;
+    }
+    body.theme-wrong .answer-input:focus,
+    body.theme-wrong .form-input:focus {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+    body.theme-wrong .answer-input::placeholder,
+    body.theme-wrong .form-input::placeholder { color: #f87171; }
+    body.theme-wrong .btn-primary {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 4px 14px rgba(185, 28, 28, 0.4);
+    }
+    body.theme-wrong .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(185, 28, 28, 0.5);
+    }
+    body.theme-wrong .user-info { border-bottom-color: #fecaca; }
+    body.theme-wrong .main-screen-image { border-color: #fecaca; box-shadow: 0 4px 12px rgba(185, 28, 28, 0.15); }
+    body.theme-wrong .btn-submit { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 4px 14px rgba(185, 28, 28, 0.4); }
+    body.theme-wrong .btn-submit:hover { box-shadow: 0 6px 20px rgba(185, 28, 28, 0.5); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="quiz-screen">
+      <h1>일본어 단어 맞추기</h1>
+      <div class="user-info">
+        <div class="form-group">
+          <label class="form-label" for="user-name">이름</label>
+          <input type="text" class="form-input" id="user-name" placeholder="이름을 입력하세요" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="user-phone">전화번호</label>
+          <input type="tel" class="form-input" id="user-phone" placeholder="010-0000-0000" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="user-email">이메일</label>
+          <input type="email" class="form-input" id="user-email" placeholder="example@email.com" autocomplete="email">
+        </div>
+        <button type="button" class="btn btn-submit" id="form-submit-btn">제출</button>
+        <div class="submit-feedback" id="submit-feedback"></div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress" style="width: 0%"></div>
+      </div>
+      <p class="question-num" id="question-num">1 / 5</p>
+      <p class="word-display" id="word-display"></p>
+      <p class="hint" id="hint">뜻을 입력하세요 (한글)</p>
+      <input type="text" class="answer-input" id="answer-input" placeholder="정답 입력" autocomplete="off">
+      <button class="btn btn-primary" id="submit-btn">확인</button>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="result-screen" id="result-screen">
+      <h2>퀴즈 완료!</h2>
+      <p class="score" id="final-score">0 / 5</p>
+      <p class="message" id="result-message"></p>
+      <div class="user-info-summary" id="user-info-summary"></div>
+      <button class="btn-restart" id="restart-btn">다시 하기</button>
+    </div>
+  </div>
+
+  <script>
+    const words = [
+      { japanese: '水', meaning: '물', reading: 'みず (미즈)' },
+      { japanese: '山', meaning: '산', reading: 'やま (야마)' },
+      { japanese: '人', meaning: '사람', reading: 'ひと (히토)' },
+      { japanese: '本', meaning: '책', reading: 'ほん (혼)' },
+      { japanese: '日', meaning: '날/해', reading: 'ひ (히)' }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let lastAnswerCorrect = null;
+
+    const progressEl = document.getElementById('progress');
+    const questionNumEl = document.getElementById('question-num');
+    const wordDisplayEl = document.getElementById('word-display');
+    const hintEl = document.getElementById('hint');
+    const answerInput = document.getElementById('answer-input');
+    const submitBtn = document.getElementById('submit-btn');
+    const feedbackEl = document.getElementById('feedback');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const finalScoreEl = document.getElementById('final-score');
+    const resultMessageEl = document.getElementById('result-message');
+    const restartBtn = document.getElementById('restart-btn');
+    const formSubmitBtn = document.getElementById('form-submit-btn');
+    const submitFeedbackEl = document.getElementById('submit-feedback');
+
+    function showSubmitFeedback(message, isSuccess) {
+      submitFeedbackEl.textContent = message;
+      submitFeedbackEl.className = 'submit-feedback ' + (isSuccess ? 'success' : 'error');
+    }
+
+    function hideSubmitFeedback() {
+      submitFeedbackEl.className = 'submit-feedback';
+      submitFeedbackEl.style.display = 'none';
+    }
+
+    formSubmitBtn.addEventListener('click', async function() {
+      const name = document.getElementById('user-name').value.trim();
+      const phone = document.getElementById('user-phone').value.trim();
+      const email = document.getElementById('user-email').value.trim();
+
+      if (!name && !phone && !email) {
+        showSubmitFeedback('이름, 전화번호, 이메일 중 하나 이상 입력해 주세요.', false);
+        return;
+      }
+
+      formSubmitBtn.disabled = true;
+      showSubmitFeedback('전송 중…', true);
+
+      try {
+        const res = await fetch('/api/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, email })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          showSubmitFeedback('제출되었습니다. luckydrsdrs@gmail.com으로 전송되었습니다.', true);
+        } else {
+          showSubmitFeedback(data.message || '전송에 실패했습니다. 나중에 다시 시도해 주세요.', false);
+        }
+      } catch (err) {
+        showSubmitFeedback('연결할 수 없습니다. Vercel에 배포 후 /api/send 가 동작하는지 확인해 주세요.', false);
+      } finally {
+        formSubmitBtn.disabled = false;
+      }
+    });
+
+    function showQuestion() {
+      if (lastAnswerCorrect === false) {
+        document.body.classList.add('theme-wrong');
+      } else {
+        document.body.classList.remove('theme-wrong');
+      }
+      const q = words[currentIndex];
+      progressEl.style.width = (currentIndex / words.length) * 100 + '%';
+      questionNumEl.textContent = `${currentIndex + 1} / ${words.length}`;
+      wordDisplayEl.textContent = q.japanese;
+      hintEl.textContent = `읽기: ${q.reading}`;
+      answerInput.value = '';
+      answerInput.focus();
+      feedbackEl.style.display = 'none';
+      feedbackEl.className = 'feedback';
+    }
+
+    function showFeedback(isCorrect, correctAnswer) {
+      feedbackEl.style.display = 'block';
+      feedbackEl.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+      feedbackEl.textContent = isCorrect ? '정답입니다!' : `틀렸어요. 정답: ${correctAnswer}`;
+    }
+
+    function showResult() {
+      quizScreen.style.display = 'none';
+      resultScreen.style.display = 'block';
+      finalScoreEl.textContent = `${score} / ${words.length}`;
+      const percentage = (score / words.length) * 100;
+      resultMessageEl.textContent = percentage === 100 
+        ? '완벽해요!' 
+        : percentage >= 60 
+          ? '잘했어요!' 
+          : '다시 도전해 보세요!';
+
+      const name = document.getElementById('user-name').value.trim();
+      const phone = document.getElementById('user-phone').value.trim();
+      const email = document.getElementById('user-email').value.trim();
+      const summaryEl = document.getElementById('user-info-summary');
+      if (name || phone || email) {
+        summaryEl.innerHTML = '<strong>입력 정보</strong><br>' +
+          (name ? `이름: ${name}<br>` : '') +
+          (phone ? `전화번호: ${phone}<br>` : '') +
+          (email ? `이메일: ${email}` : '');
+        summaryEl.style.display = 'block';
+      } else {
+        summaryEl.style.display = 'none';
+      }
+    }
+
+    function checkAnswer() {
+      const q = words[currentIndex];
+      const userAnswer = answerInput.value.trim();
+      const isCorrect = userAnswer === q.meaning;
+      lastAnswerCorrect = isCorrect;
+
+      if (isCorrect) score++;
+      showFeedback(isCorrect, q.meaning);
+
+      submitBtn.textContent = currentIndex < words.length - 1 ? '다음' : '결과 보기';
+      submitBtn.onclick = nextOrResult;
+    }
+
+    function nextOrResult() {
+      if (currentIndex < words.length - 1) {
+        currentIndex++;
+        showQuestion();
+        submitBtn.textContent = '확인';
+        submitBtn.onclick = checkAnswer;
+      } else {
+        showResult();
+      }
+    }
+
+    submitBtn.onclick = checkAnswer;
+
+    answerInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') submitBtn.click();
+    });
+
+    restartBtn.onclick = () => {
+      currentIndex = 0;
+      score = 0;
+      lastAnswerCorrect = null;
+      document.body.classList.remove('theme-wrong');
+      quizScreen.style.display = 'block';
+      resultScreen.style.display = 'none';
+      submitBtn.textContent = '확인';
+      submitBtn.onclick = checkAnswer;
+      showQuestion();
+    };
+
+    showQuestion();
+  </script>
+</body>
+</html>
